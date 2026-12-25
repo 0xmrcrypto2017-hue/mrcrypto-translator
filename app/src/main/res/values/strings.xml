@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ترجمه‌گر مستر کریپتو</string>
+    <string name="audio_permission_rationale">برای استفاده از ورودی صوتی (میکروفون)، اجازه دسترسی به میکروفون لازم است.</string>
+    <string name="audio_permission_denied">دسترسی به میکروفون رد شد. می‌توانید از تنظیمات گوشی آن را فعال کنید.</string>
+</resources>

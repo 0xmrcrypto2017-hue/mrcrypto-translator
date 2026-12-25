@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ترجمه‌گر مستر کریپتو | MrCrypto Translator v3.1.0</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">◆</div>
+        <div class="brand-text">
+          <h1 id="appTitle">ترجمه‌گر مستر کریپتو</h1>
+          <div class="ver">MrCrypto Translator v3.1.0</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="uiLangQuick" aria-label="UI Language" style="width:auto;min-width:90px;padding:6px 8px;font-size:0.8rem;"></select>
+      </div>
+    </header>
+
+    <!-- View: Translator -->
+    <main id="view-translate" class="view active">
+      <section class="card">
+        <div class="lang-row">
+          <select id="sourceLang" aria-label="Source language"></select>
+          <button id="swapBtn" class="swap-btn" type="button" title="Swap">⇄</button>
+          <select id="targetLang" aria-label="Target language"></select>
+        </div>
+
+        <div class="options-grid">
+          <div class="field">
+            <label for="toneSelect" id="lblTone">لحن ترجمه</label>
+            <select id="toneSelect"></select>
+          </div>
+          <div class="field">
+            <label for="domainSelect" id="lblDomain">حوزه تخصصی</label>
+            <select id="domainSelect"></select>
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="switch-label">
+            <input type="checkbox" id="diacriticsToggle" />
+            <span id="lblDiacritics">اعراب‌گذاری (دیئاکریتیک)</span>
+          </label>
+          <span class="char-count" id="apiBadge">OpenRouter</span>
+        </div>
+      </section>
+
+      <!-- Source Input -->
+      <section class="card">
+        <div class="io-header">
+          <span id="lblSourceText">متن مبدأ</span>
+          <span class="char-count" id="charCount">0</span>
+        </div>
+        <textarea id="sourceText" placeholder="متن خود را بنویسید، جای‌گذاری کنید یا از هر برنامه دیگر به اینجا به اشتراک بگذارید..."></textarea>
+        <div class="toolbar">
+          <div class="tool-group">
+            <button id="micBtn" class="icon-btn" type="button">🎤 <span id="lblMic">صوتی</span></button>
+            <button id="pasteBtn" class="icon-btn" type="button">📋 <span id="lblPaste">چسباندن</span></button>
+            <button id="clearBtn" class="icon-btn" type="button">🗑</button>
+          </div>
+          <button id="speakSrcBtn" class="icon-btn" type="button" title="Listen">🔊</button>
+        </div>
+      </section>
+
+      <button id="translateBtn" class="primary-btn" type="button">
+        <span>✨</span>
+        <span id="lblTranslate">ترجمه کن</span>
+      </button>
+
+      <div id="statusMsg" class="status-msg" role="status"></div>
+
+      <!-- Output -->
+      <section class="card">
+        <div class="io-header">
+          <span id="lblResult">نتیجه ترجمه</span>
+          <span class="char-count" id="detectedInfo"></span>
+        </div>
+        <div id="outputText" class="output-box empty">ترجمه اینجا نمایش داده می‌شود...</div>
+
+        <div class="toolbar">
+          <div class="tool-group">
+            <button id="copyBtn" class="icon-btn" type="button">📄 <span id="lblCopy">کپی</span></button>
+            <button id="shareBtn" class="icon-btn" type="button">📤 <span id="lblShare">اشتراک</span></button>
+          </div>
+          <button id="speakDstBtn" class="icon-btn" type="button">🔊 <span id="lblListen">پخش صدا</span></button>
+        </div>
+
+        <div class="tts-bar">
+          <select id="ttsGender" aria-label="Voice gender">
+            <option value="female" id="optFemale">صدای زن</option>
+            <option value="male" id="optMale">صدای مرد</option>
+          </select>
+          <div class="speed-wrap">
+            <span id="lblSpeed">سرعت:</span>
+            <input type="range" id="ttsSpeed" min="0.5" max="1.8" step="0.1" value="1.0" />
+            <span id="ttsSpeedVal">1.0x</span>
+          </div>
+          <button id="stopTtsBtn" class="icon-btn" type="button" title="Stop">⏹</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- View: History -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="io-header">
+          <strong id="lblHistoryTitle">تاریخچه ترجمه‌ها</strong>
+          <button id="clearHistoryBtn" class="icon-btn" type="button" style="color:var(--danger);">🗑 <span id="lblClearAll">پاک کردن</span></button>
+        </div>
+        <input type="text" id="historySearch" placeholder="جستجو در تاریخچه..." />
+      </div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <!-- View: Settings -->
+    <section id="view-settings" class="view">
+      <div class="card settings-grid">
+        <div>
+          <strong id="lblApiTitle">تنظیمات OpenRouter API</strong>
+          <p class="small-note" id="lblApiHint">کلید API شما فقط روی همین گوشی (localStorage) ذخیره می‌شود.</p>
+        </div>
+        <div class="field">
+          <label for="apiKey" id="lblApiKey">کلید OpenRouter API</label>
+          <input type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="modelSelect" id="lblModel">مدل هوش مصنوعی</label>
+          <select id="modelSelect">
+            <option value="google/gemini-2.0-flash-001">Google Gemini 2.0 Flash</option>
+            <option value="openai/gpt-4o-mini">OpenAI GPT-4o Mini</option>
+            <option value="anthropic/claude-3.5-haiku">Anthropic Claude 3.5 Haiku</option>
+            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B Instruct</option>
+            <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+            <option value="custom">Custom Model ID...</option>
+          </select>
+        </div>
+        <div class="field" id="customModelWrap" style="display:none;">
+          <label for="customModel" id="lblCustomModel">شناسه مدل دلخواه</label>
+          <input type="text" id="customModel" placeholder="provider/model-name" />
+        </div>
+        <div class="tool-group">
+          <button id="saveApiBtn" class="icon-btn active" type="button">💾 <span id="lblSave">ذخیره</span></button>
+          <button id="testApiBtn" class="icon-btn" type="button">🔌 <span id="lblTest">تست اتصال</span></button>
+        </div>
+      </div>
+
+      <div class="card settings-grid">
+        <strong id="lblAppearance">ظاهر و خوانایی</strong>
+        <div class="options-grid">
+          <div class="field">
+            <label for="fontFamily" id="lblFontFamily">فونت</label>
+            <select id="fontFamily">
+              <option value="system">System / پیش‌فرض</option>
+              <option value="tahoma">Tahoma / Arial</option>
+              <option value="serif">Serif / کلاسیک</option>
+              <option value="mono">Monospace / فنی</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fontSize" id="lblFontSize">اندازه فونت</label>
+            <select id="fontSize">
+              <option value="14">14px</option>
+              <option value="16" selected>16px</option>
+              <option value="18">18px</option>
+              <option value="20">20px</option>
+              <option value="22">22px</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:6px;" id="lblThemes">تم رنگی (۱۰ تم)</label>
+          <div id="themeGrid" class="theme-grid"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="translate" type="button">
+      <span>🌐</span>
+      <span id="navTranslate">ترجمه</span>
+    </button>
+    <button class="nav-btn" data-tab="history" type="button">
+      <span>🕒</span>
+      <span id="navHistory">تاریخچه</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" type="button">
+      <span>⚙️</span>
+      <span id="navSettings">تنظیمات</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="alert"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
