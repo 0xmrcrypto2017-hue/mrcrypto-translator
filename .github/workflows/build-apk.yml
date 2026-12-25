@@ -3,15 +3,10 @@ name: Build MrCrypto Translator APK
 on:
   push:
     branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  build-apk:
+  build:
     name: Build Debug APK
     runs-on: ubuntu-latest
 
@@ -25,8 +20,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
@@ -37,13 +35,10 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Prepare named APK artifact
-        run: |
-          cp app/build/outputs/apk/debug/app-debug.apk MrCryptoTranslator-debug.apk
-          ls -lh MrCryptoTranslator-debug.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk MrCryptoTranslator-debug.apk
 
       - name: Upload MrCryptoTranslator-debug.apk
         uses: actions/upload-artifact@v4
         with:
           name: MrCryptoTranslator-debug.apk
           path: MrCryptoTranslator-debug.apk
-          retention-days: 30
